@@ -1,0 +1,308 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Schema Namespace="OnlineExamDBModel.Store" Provider="System.Data.SqlClient" ProviderManifestToken="2012" Alias="Self" xmlns:store="http://schemas.microsoft.com/ado/2007/12/edm/EntityStoreSchemaGenerator" xmlns:customannotation="http://schemas.microsoft.com/ado/2013/11/edm/customannotation" xmlns="http://schemas.microsoft.com/ado/2009/11/edm/ssdl">
+  <EntityType Name="AntiCheatLogs">
+    <Key>
+      <PropertyRef Name="LogId" />
+    </Key>
+    <Property Name="LogId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="AttemptId" Type="int" Nullable="false" />
+    <Property Name="EventTime" Type="datetime2" Precision="7" />
+    <Property Name="EventType" Type="varchar" MaxLength="50" Nullable="false" />
+    <Property Name="BrowserData" Type="nvarchar" MaxLength="255" />
+  </EntityType>
+  <EntityType Name="AttemptAnswers">
+    <Key>
+      <PropertyRef Name="AnswerId" />
+    </Key>
+    <Property Name="AnswerId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="AttemptId" Type="int" Nullable="false" />
+    <Property Name="QuestionId" Type="int" Nullable="false" />
+    <Property Name="SelectedOptionId" Type="int" />
+    <Property Name="TextResponse" Type="nvarchar(max)" />
+    <Property Name="IsCorrect" Type="bit" />
+  </EntityType>
+  <EntityType Name="ExamQuestionPool">
+    <Key>
+      <PropertyRef Name="PoolId" />
+    </Key>
+    <Property Name="PoolId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="ExamId" Type="int" Nullable="false" />
+    <Property Name="QuestionId" Type="int" Nullable="false" />
+  </EntityType>
+  <EntityType Name="Exams">
+    <Key>
+      <PropertyRef Name="ExamId" />
+    </Key>
+    <Property Name="ExamId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="CreatedBy" Type="int" Nullable="false" />
+    <Property Name="Title" Type="nvarchar" MaxLength="200" Nullable="false" />
+    <Property Name="Description" Type="nvarchar" MaxLength="1000" />
+    <Property Name="DurationMinutes" Type="int" Nullable="false" />
+    <Property Name="PassingScore" Type="decimal" Precision="5" Scale="2" />
+    <Property Name="IsActive" Type="bit" />
+    <Property Name="StartDate" Type="datetime2" Precision="7" />
+    <Property Name="ExamDate" Type="datetime2" Precision="7" />
+  </EntityType>
+  <EntityType Name="GradeAuditLog">
+    <Key>
+      <PropertyRef Name="AuditId" />
+    </Key>
+    <Property Name="AuditId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="AttemptId" Type="int" />
+    <Property Name="OldScore" Type="decimal" Precision="5" Scale="2" />
+    <Property Name="NewScore" Type="decimal" Precision="5" Scale="2" />
+    <Property Name="ChangedAt" Type="datetime2" Precision="7" />
+    <Property Name="ChangedByUser" Type="nvarchar" MaxLength="100" />
+  </EntityType>
+  <EntityType Name="QuestionOptions">
+    <Key>
+      <PropertyRef Name="OptionId" />
+    </Key>
+    <Property Name="OptionId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="QuestionId" Type="int" Nullable="false" />
+    <Property Name="OptionText" Type="nvarchar(max)" Nullable="false" />
+    <Property Name="IsCorrect" Type="bit" />
+  </EntityType>
+  <EntityType Name="Questions">
+    <Key>
+      <PropertyRef Name="QuestionId" />
+    </Key>
+    <Property Name="QuestionId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="AuthorId" Type="int" Nullable="false" />
+    <Property Name="Topic" Type="nvarchar" MaxLength="50" />
+    <Property Name="Text" Type="nvarchar(max)" Nullable="false" />
+    <Property Name="Difficulty" Type="tinyint" />
+    <Property Name="Type" Type="varchar" MaxLength="20" />
+    <Property Name="CreatedAt" Type="datetime2" Precision="7" />
+    <Property Name="ExamId" Type="int" />
+  </EntityType>
+  <EntityType Name="StudentAttempts">
+    <Key>
+      <PropertyRef Name="AttemptId" />
+    </Key>
+    <Property Name="AttemptId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="ExamId" Type="int" Nullable="false" />
+    <Property Name="UserId" Type="int" Nullable="false" />
+    <Property Name="StartTime" Type="datetime2" Precision="7" Nullable="false" />
+    <Property Name="EndTime" Type="datetime2" Precision="7" />
+    <Property Name="TotalScore" Type="decimal" Precision="5" Scale="2" />
+    <Property Name="Status" Type="varchar" MaxLength="20" />
+  </EntityType>
+  <EntityType Name="Users">
+    <Key>
+      <PropertyRef Name="UserId" />
+    </Key>
+    <Property Name="UserId" Type="int" StoreGeneratedPattern="Identity" Nullable="false" />
+    <Property Name="Username" Type="nvarchar" MaxLength="50" Nullable="false" />
+    <Property Name="Email" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="Password" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="FullName" Type="nvarchar" MaxLength="100" Nullable="false" />
+    <Property Name="Role" Type="varchar" MaxLength="20" Nullable="false" />
+    <Property Name="CreatedAt" Type="datetime2" Precision="7" />
+  </EntityType>
+  <Association Name="FK_Answers_Attempt">
+    <End Role="StudentAttempts" Type="Self.StudentAttempts" Multiplicity="1" />
+    <End Role="AttemptAnswers" Type="Self.AttemptAnswers" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="StudentAttempts">
+        <PropertyRef Name="AttemptId" />
+      </Principal>
+      <Dependent Role="AttemptAnswers">
+        <PropertyRef Name="AttemptId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Answers_Option">
+    <End Role="QuestionOptions" Type="Self.QuestionOptions" Multiplicity="0..1" />
+    <End Role="AttemptAnswers" Type="Self.AttemptAnswers" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="QuestionOptions">
+        <PropertyRef Name="OptionId" />
+      </Principal>
+      <Dependent Role="AttemptAnswers">
+        <PropertyRef Name="SelectedOptionId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Answers_Question">
+    <End Role="Questions" Type="Self.Questions" Multiplicity="1" />
+    <End Role="AttemptAnswers" Type="Self.AttemptAnswers" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Questions">
+        <PropertyRef Name="QuestionId" />
+      </Principal>
+      <Dependent Role="AttemptAnswers">
+        <PropertyRef Name="QuestionId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Attempt_Exams">
+    <End Role="Exams" Type="Self.Exams" Multiplicity="1" />
+    <End Role="StudentAttempts" Type="Self.StudentAttempts" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Exams">
+        <PropertyRef Name="ExamId" />
+      </Principal>
+      <Dependent Role="StudentAttempts">
+        <PropertyRef Name="ExamId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Attempt_Users">
+    <End Role="Users" Type="Self.Users" Multiplicity="1" />
+    <End Role="StudentAttempts" Type="Self.StudentAttempts" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserId" />
+      </Principal>
+      <Dependent Role="StudentAttempts">
+        <PropertyRef Name="UserId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Exams_Users">
+    <End Role="Users" Type="Self.Users" Multiplicity="1" />
+    <End Role="Exams" Type="Self.Exams" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserId" />
+      </Principal>
+      <Dependent Role="Exams">
+        <PropertyRef Name="CreatedBy" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Logs_Attempt">
+    <End Role="StudentAttempts" Type="Self.StudentAttempts" Multiplicity="1" />
+    <End Role="AntiCheatLogs" Type="Self.AntiCheatLogs" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="StudentAttempts">
+        <PropertyRef Name="AttemptId" />
+      </Principal>
+      <Dependent Role="AntiCheatLogs">
+        <PropertyRef Name="AttemptId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Options_Questions">
+    <End Role="Questions" Type="Self.Questions" Multiplicity="1">
+      <OnDelete Action="Cascade" />
+    </End>
+    <End Role="QuestionOptions" Type="Self.QuestionOptions" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Questions">
+        <PropertyRef Name="QuestionId" />
+      </Principal>
+      <Dependent Role="QuestionOptions">
+        <PropertyRef Name="QuestionId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Pool_Exams">
+    <End Role="Exams" Type="Self.Exams" Multiplicity="1" />
+    <End Role="ExamQuestionPool" Type="Self.ExamQuestionPool" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Exams">
+        <PropertyRef Name="ExamId" />
+      </Principal>
+      <Dependent Role="ExamQuestionPool">
+        <PropertyRef Name="ExamId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Pool_Questions">
+    <End Role="Questions" Type="Self.Questions" Multiplicity="1" />
+    <End Role="ExamQuestionPool" Type="Self.ExamQuestionPool" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Questions">
+        <PropertyRef Name="QuestionId" />
+      </Principal>
+      <Dependent Role="ExamQuestionPool">
+        <PropertyRef Name="QuestionId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Questions_Exams">
+    <End Role="Exams" Type="Self.Exams" Multiplicity="0..1" />
+    <End Role="Questions" Type="Self.Questions" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Exams">
+        <PropertyRef Name="ExamId" />
+      </Principal>
+      <Dependent Role="Questions">
+        <PropertyRef Name="ExamId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <Association Name="FK_Questions_Users">
+    <End Role="Users" Type="Self.Users" Multiplicity="1" />
+    <End Role="Questions" Type="Self.Questions" Multiplicity="*" />
+    <ReferentialConstraint>
+      <Principal Role="Users">
+        <PropertyRef Name="UserId" />
+      </Principal>
+      <Dependent Role="Questions">
+        <PropertyRef Name="AuthorId" />
+      </Dependent>
+    </ReferentialConstraint>
+  </Association>
+  <EntityContainer Name="OnlineExamDBModelStoreContainer">
+    <EntitySet Name="AntiCheatLogs" EntityType="Self.AntiCheatLogs" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="AttemptAnswers" EntityType="Self.AttemptAnswers" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="ExamQuestionPool" EntityType="Self.ExamQuestionPool" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Exams" EntityType="Self.Exams" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="GradeAuditLog" EntityType="Self.GradeAuditLog" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="QuestionOptions" EntityType="Self.QuestionOptions" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Questions" EntityType="Self.Questions" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="StudentAttempts" EntityType="Self.StudentAttempts" Schema="dbo" store:Type="Tables" />
+    <EntitySet Name="Users" EntityType="Self.Users" Schema="dbo" store:Type="Tables" />
+    <AssociationSet Name="FK_Answers_Attempt" Association="Self.FK_Answers_Attempt">
+      <End Role="StudentAttempts" EntitySet="StudentAttempts" />
+      <End Role="AttemptAnswers" EntitySet="AttemptAnswers" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Answers_Option" Association="Self.FK_Answers_Option">
+      <End Role="QuestionOptions" EntitySet="QuestionOptions" />
+      <End Role="AttemptAnswers" EntitySet="AttemptAnswers" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Answers_Question" Association="Self.FK_Answers_Question">
+      <End Role="Questions" EntitySet="Questions" />
+      <End Role="AttemptAnswers" EntitySet="AttemptAnswers" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Attempt_Exams" Association="Self.FK_Attempt_Exams">
+      <End Role="Exams" EntitySet="Exams" />
+      <End Role="StudentAttempts" EntitySet="StudentAttempts" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Attempt_Users" Association="Self.FK_Attempt_Users">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="StudentAttempts" EntitySet="StudentAttempts" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Exams_Users" Association="Self.FK_Exams_Users">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="Exams" EntitySet="Exams" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Logs_Attempt" Association="Self.FK_Logs_Attempt">
+      <End Role="StudentAttempts" EntitySet="StudentAttempts" />
+      <End Role="AntiCheatLogs" EntitySet="AntiCheatLogs" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Options_Questions" Association="Self.FK_Options_Questions">
+      <End Role="Questions" EntitySet="Questions" />
+      <End Role="QuestionOptions" EntitySet="QuestionOptions" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Pool_Exams" Association="Self.FK_Pool_Exams">
+      <End Role="Exams" EntitySet="Exams" />
+      <End Role="ExamQuestionPool" EntitySet="ExamQuestionPool" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Pool_Questions" Association="Self.FK_Pool_Questions">
+      <End Role="Questions" EntitySet="Questions" />
+      <End Role="ExamQuestionPool" EntitySet="ExamQuestionPool" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Questions_Exams" Association="Self.FK_Questions_Exams">
+      <End Role="Exams" EntitySet="Exams" />
+      <End Role="Questions" EntitySet="Questions" />
+    </AssociationSet>
+    <AssociationSet Name="FK_Questions_Users" Association="Self.FK_Questions_Users">
+      <End Role="Users" EntitySet="Users" />
+      <End Role="Questions" EntitySet="Questions" />
+    </AssociationSet>
+  </EntityContainer>
+</Schema>

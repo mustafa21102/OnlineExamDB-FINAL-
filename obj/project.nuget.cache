@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "dgSpecHash": "uWf281Fr6w8=",
+  "success": true,
+  "projectFilePath": "C:\\Projects\\OnlineExamDB\\OnlineExamDB\\OnlineExamDB.csproj",
+  "expectedPackageFiles": [
+    "C:\\Users\\mosto\\.nuget\\packages\\entityframework\\6.4.4\\entityframework.6.4.4.nupkg.sha512",
+    "C:\\Users\\mosto\\.nuget\\packages\\microsoft.codedom.providers.dotnetcompilerplatform\\4.1.0\\microsoft.codedom.providers.dotnetcompilerplatform.4.1.0.nupkg.sha512",
+    "C:\\Users\\mosto\\.nuget\\packages\\system.codedom\\10.0.0\\system.codedom.10.0.0.nupkg.sha512"
+  ],
+  "logs": []
+}
